@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "PII-free public RubiChat user directory card and online presence metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^@[a-zA-Z0-9_\\.]+$" },
+        "avatarInitials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "avatarBg": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarUrl": { "type": "string", "maxLength": 512 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "birthDateLabel": { "type": "string", "maxLength": 80 },
+        "showBirthDate": { "type": "boolean" },
+        "birthDateVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "isOnline": { "type": "boolean" },
+        "lastSeenText": { "type": "string", "maxLength": 60 },
+        "isPremium": { "type": "boolean" },
+        "premiumBadgeIcon": { "type": "string", "maxLength": 32 },
+        "followersCount": { "type": "number" },
+        "isPrivateRubino": { "type": "boolean" },
+        "disableIncomingMessages": { "type": "boolean" },
+        "isDeletedByUser": { "type": "boolean" },
+        "isPublicProfile": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "username", "avatarInitials", "avatarBg", "isOnline", "isPublicProfile", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Isolated PII and private settings belonging strictly to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "walletBalance": { "type": "number" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "blockedUsernames": { "type": "array", "description": "Bounded list of blocked handles (max 100)." },
+        "settings": { "type": "object", "description": "Serialized user preferences object." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "walletBalance", "twoFactorEnabled", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted administrator lookup document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct, group, channel, or saved chat room document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "type": "string", "enum": ["direct", "group", "channel", "saved"] },
+        "accessLevel": { "type": "string", "enum": ["public", "private"] },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberUids": { "type": "array", "description": "Bounded list of member UIDs (max 50)." },
+        "lastMessageText": { "type": "string", "maxLength": 300 },
+        "lastMessageTime": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "handle": { "type": "string", "maxLength": 64 },
+        "inviteLink": { "type": "string", "maxLength": 200 },
+        "autoDeleteTimer": { "type": "string", "enum": ["off", "1d", "1w", "1m", "custom"] },
+        "isDeletedByUser": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "kind", "accessLevel", "ownerUid", "memberUids", "createdAt", "updatedAt"]
+    },
+    "ChatMember": {
+      "title": "ChatMember",
+      "description": "Subcollection member entry for a chat thread.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["owner", "admin", "member"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "allowedUids": { "type": "array", "description": "Bounded mirror of parent member UIDs for secure list queries (max 50)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "chatId", "role", "name", "username", "allowedUids", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message document inside a chat thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["text", "image", "video", "voice", "post_share", "gif", "sticker", "poll"] },
+        "text": { "type": "string", "maxLength": 4000 },
+        "imageUrl": { "type": "string", "maxLength": 1024 },
+        "videoUrl": { "type": "string", "maxLength": 1024 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "isEdited": { "type": "boolean" },
+        "allowedUids": { "type": "array", "description": "Bounded list of allowed viewer UIDs (max 50)." },
+        "isPublicChat": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "chatId", "senderUid", "senderName", "kind", "text", "timestamp", "allowedUids", "isPublicChat", "createdAt", "updatedAt"]
+    },
+    "RubinoPost": {
+      "title": "RubinoPost",
+      "description": "Rubino social feed post with media and hashtags.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorHandle": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 80 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "imageUrl": { "type": "string", "maxLength": 1024 },
+        "videoUrl": { "type": "string", "maxLength": 1024 },
+        "caption": { "type": "string", "maxLength": 2000 },
+        "hashtags": { "type": "array", "description": "Bounded list of hashtags (max 20)." },
+        "likesCount": { "type": "number" },
+        "viewsCount": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "authorName", "authorHandle", "category", "imageUrl", "caption", "likesCount", "viewsCount", "isPublic", "createdAt", "updatedAt"]
+    },
+    "RubinoLike": {
+      "title": "RubinoLike",
+      "description": "Like record on a Rubino post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "avatarInitials": { "type": "string", "maxLength": 4 },
+        "avatarBg": { "type": "string", "maxLength": 40 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "name", "username", "isPublic", "createdAt"]
+    },
+    "RubinoComment": {
+      "title": "RubinoComment",
+      "description": "Comment or threaded reply on a Rubino post.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorHandle": { "type": "string", "maxLength": 40 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "parentCommentId": { "type": "string", "maxLength": 128 },
+        "replyToAuthorName": { "type": "string", "maxLength": 80 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "postId", "authorUid", "authorName", "text", "isPublic", "createdAt"]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24h/48h Rubino story item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarInitials": { "type": "string", "maxLength": 4 },
+        "avatarBg": { "type": "string", "maxLength": 40 },
+        "mediaType": { "type": "string", "enum": ["image", "video", "text"] },
+        "imageUrl": { "type": "string", "maxLength": 1024 },
+        "videoUrl": { "type": "string", "maxLength": 1024 },
+        "gradientBg": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 40 },
+        "audienceScope": { "type": "string", "enum": ["all", "followers"] },
+        "textBgColor": { "type": "string", "maxLength": 160 },
+        "textFontId": { "type": "string", "enum": ["vazirmatn", "lalezar", "gulzar", "mirza", "naskh"] },
+        "textColor": { "type": "string", "maxLength": 32 },
+        "textAlign": { "type": "string", "enum": ["right", "center"] },
+        "caption": { "type": "string", "maxLength": 500 },
+        "expiresAtMs": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "authorName", "caption", "expiresAtMs", "isPublic", "createdAt"]
+    },
+    "StoryView": {
+      "title": "StoryView",
+      "description": "Live viewer entry on a Rubino story.",
+      "type": "object",
+      "properties": {
+        "viewerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storyAuthorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewerUid", "storyId", "storyAuthorUid", "name", "username", "createdAt"]
+    },
+    "VitrinItem": {
+      "title": "VitrinItem",
+      "description": "Vitrin explore media item (auto-promoted when viewsCount >= 1000).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorHandle": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 40 },
+        "mediaType": { "type": "string", "enum": ["video", "image"] },
+        "thumbnailUrl": { "type": "string", "maxLength": 1024 },
+        "videoUrl": { "type": "string", "maxLength": 1024 },
+        "viewsCount": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "caption": { "type": "string", "maxLength": 1200 },
+        "hashtags": { "type": "array", "description": "Bounded list of hashtags (max 20)." },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorUid", "title", "authorName", "authorHandle", "category", "mediaType", "thumbnailUrl", "viewsCount", "likesCount", "commentsCount", "caption", "isPublic", "createdAt", "updatedAt"]
+    },
+    "WalletTransactionRecord": {
+      "title": "WalletTransactionRecord",
+      "description": "User wallet ledger transaction.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 140 },
+        "amount": { "type": "number" },
+        "category": { "type": "string", "enum": ["topup", "mobile", "bill", "transfer", "premium"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "title", "amount", "category", "createdAt"]
+    },
+    "ModerationReportRecord": {
+      "title": "ModerationReportRecord",
+      "description": "Abuse/violation report submitted to Owner moderation queue.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reporterUsername": { "type": "string", "maxLength": 40 },
+        "targetType": { "type": "string", "enum": ["message", "group", "channel", "post"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUserName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reportedUsername": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contentPreview": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "banned_24h", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "reporterName", "targetType", "targetId", "reportedUserName", "reportedUsername", "reason", "contentPreview", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicketRecord": {
+      "title": "SupportTicketRecord",
+      "description": "Online support ticket between user, AI assistant, and Owner specialist.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["ai_active", "waiting_agent", "agent_replied", "resolved"] },
+        "messages": { "type": "array", "description": "Bounded support messages array (max 100)." },
+        "unreadByOwner": { "type": "number" },
+        "unreadByUser": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "userName", "category", "status", "messages", "unreadByOwner", "unreadByUser", "createdAt", "updatedAt"]
+    },
+    "ConnectionHealth": {
+      "title": "ConnectionHealth",
+      "description": "Connectivity check document.",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ok", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public directory profile without PII."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private PII and settings strictly isolated to owner/admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role grant documents."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Chat thread metadata and bounded member UIDs."
+    },
+    "/chats/{chatId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/ChatMember" },
+      "description": "Chat membership records synchronized with parent chat."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a chat thread."
+    },
+    "/rubino_posts/{postId}": {
+      "schema": { "$ref": "#/entities/RubinoPost" },
+      "description": "Rubino social feed posts."
+    },
+    "/rubino_posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/RubinoLike" },
+      "description": "Post likes interaction subcollection."
+    },
+    "/rubino_posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/RubinoComment" },
+      "description": "Post comments and nested replies subcollection."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "Rubino 24h/48h stories."
+    },
+    "/stories/{storyId}/views/{viewerUid}": {
+      "schema": { "$ref": "#/entities/StoryView" },
+      "description": "Live viewers for a Rubino story."
+    },
+    "/vitrin_items/{itemId}": {
+      "schema": { "$ref": "#/entities/VitrinItem" },
+      "description": "Vitrin explore showcase items."
+    },
+    "/wallet_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransactionRecord" },
+      "description": "Personal wallet ledger entries."
+    },
+    "/moderation_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReportRecord" },
+      "description": "Violation reports for Owner moderation."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicketRecord" },
+      "description": "Online support conversation tickets."
+    },
+    "/test/connection": {
+      "schema": { "$ref": "#/entities/ConnectionHealth" },
+      "description": "Health check document for getDocFromServer startup test."
+    }
+  }
+}

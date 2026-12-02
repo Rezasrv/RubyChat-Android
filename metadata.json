@@ -1,0 +1,6 @@
+{
+  "name": "روبی‌چت — پیام‌رسان هوشمند ایرانی",
+  "description": "پیام‌رسان و سوپراپلیکیشن ایرانی با الهام از روبیکا: گفتگو، استوری، شبکه اجتماعی روبینو، کیف پول و خدمات، تماس صوتی و تصویری.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

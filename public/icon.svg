@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="rubiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A693"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#rubiGrad)"/>
+  <path d="M256 112c-84 0-152 61-152 136 0 36 16 69 42 93l-18 59 64-28c20 8 42 12 64 12 84 0 152-61 152-136S340 112 256 112z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <circle cx="196" cy="248" r="18" fill="#00A693"/>
+  <circle cx="256" cy="248" r="18" fill="#00A693"/>
+  <circle cx="316" cy="248" r="18" fill="#0284C7"/>
+</svg>
